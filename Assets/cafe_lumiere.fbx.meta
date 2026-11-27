@@ -1,0 +1,381 @@
+fileFormatVersion: 2
+guid: c735bdacc4e5dd34d807782608a4f0de
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cafe_Liquido
+    second: {fileID: 2100000, guid: 1516f7d9c392e0f4cb3c451229dac24a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ceramica_Vaso
+    second: {fileID: 2100000, guid: da81ccba6836e2642b41da298acad56c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ceramica_Vaso_Creme
+    second: {fileID: 2100000, guid: 8c2698b433525d3429e35cfe85ee571a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Concreto_Vizinho
+    second: {fileID: 2100000, guid: ff18c548e5b33bc4da53beeaf23f6775, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cortina_Renda
+    second: {fileID: 2100000, guid: f1719492b9f351c4982bf1708feff585, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cromado
+    second: {fileID: 2100000, guid: 52e98e7b9e269ab45b19227d10ddb022, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Espelho
+    second: {fileID: 2100000, guid: bc1e7163a78e7d64aadee6f3960beea2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Estofado_Vinho
+    second: {fileID: 2100000, guid: 19f3919564933d44e9d5102e3b533cbc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fibra_Coco
+    second: {fileID: 2100000, guid: 643e2f86268b270459b0be7eb351d782, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Folhagem
+    second: {fileID: 2100000, guid: e00b32337d26b1f41b583532f4c2b3c6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Folhagem_Clara
+    second: {fileID: 2100000, guid: e764b876e3316b84d956c67346d69649, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Folhagem_Jiboia
+    second: {fileID: 2100000, guid: 708dbe7bbcf9e984697df91b300e7279, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Folhagem_Jiboia_Clara
+    second: {fileID: 2100000, guid: bf7eb0c752b4cad43913d7388ca499f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Folhagem_Variegata
+    second: {fileID: 2100000, guid: 8ebba5e0d3f6bcd408edb2a6f1df0d4f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Forro_Teto
+    second: {fileID: 2100000, guid: 8451bfe3a0102844fa91e4d3c9d2bf79, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Giz
+    second: {fileID: 2100000, guid: 2b5c1d7ac270e2e47a989ae251ce4b9e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Graos_Claros
+    second: {fileID: 2100000, guid: 3983510b9fb166141ab67bb555e5dd44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Graos_Escuros
+    second: {fileID: 2100000, guid: e1c73cd601aceb34eb244d6f79c6b7be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Graos_Medios
+    second: {fileID: 2100000, guid: 8b7b9f5bbd33da54994f203ad897ca3e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Inox
+    second: {fileID: 2100000, guid: 839dd6c42274b4c4b95bd578ec8565e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ladrilho
+    second: {fileID: 2100000, guid: b53e7d8ce0f25fc4c9710174628d06fb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lampada
+    second: {fileID: 2100000, guid: 5741d0ed02a81e248ba888bdcc1fdd42, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Latao
+    second: {fileID: 2100000, guid: eef409367f31ad04f80435bf6c615cd1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Louca_Branca
+    second: {fileID: 2100000, guid: dcec9007515f2b1489f80ce4231852af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lousa
+    second: {fileID: 2100000, guid: 2a5307433711ac049a3a4c27316bf23e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Madeira_Escura
+    second: {fileID: 2100000, guid: a143167b7b2df28488a1b261997f7bc6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Madeira_Media
+    second: {fileID: 2100000, guid: d95ab43ff71713042bddad5b73fcd88d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal_Esmaltado
+    second: {fileID: 2100000, guid: 2b5ccefa0de664046af11ded46afb7f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal_Preto
+    second: {fileID: 2100000, guid: 94e09f2488c82f94890152d0e1c2a4f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Painel_Iluminado
+    second: {fileID: 2100000, guid: fac3679dd43cc38459b0a98839b7e11e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pedra_Ruela
+    second: {fileID: 2100000, guid: 945cffb10717da143b6a787bae3ffa36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Piso_Madeira
+    second: {fileID: 2100000, guid: 23a785aa2b3443f4da601c0fe37d70bf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Plastico_Bege
+    second: {fileID: 2100000, guid: c1fa1015d840a414b883d76198255904, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Quadro_Tela_1
+    second: {fileID: 2100000, guid: 74d56d1789ebf36459627daddaf03015, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Quadro_Tela_2
+    second: {fileID: 2100000, guid: 2d32142880a537141adf28e4cb0a4676, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Quadro_Tela_3
+    second: {fileID: 2100000, guid: 7a3af8125f3617142b792d5024c64067, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Reboco_Creme
+    second: {fileID: 2100000, guid: bbfe688c411d74644bf8f115fd915501, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tampo_Balcao
+    second: {fileID: 2100000, guid: d1c173675c77386458469957dc6b77a6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tecido_Azul
+    second: {fileID: 2100000, guid: 6c63d567935d7384f8dd962e7f2303f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tecido_Mostarda
+    second: {fileID: 2100000, guid: 9b5e83f115537b0479790c1ab33ba1b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tela_TV
+    second: {fileID: 2100000, guid: a1040da688598d242b2079a300e1eb66, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Terra_Vaso
+    second: {fileID: 2100000, guid: d010f3a4282df214090510869e5e6fe0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Toldo_Vinho
+    second: {fileID: 2100000, guid: f84cc59a6aeb1854f855c4d553751fc7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vermelho_Maquina
+    second: {fileID: 2100000, guid: a8d198b7e0ebaa54bbc86d9f6524f8fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vidro
+    second: {fileID: 2100000, guid: 1003f02dea428fb48b3652b82ed98114, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vidro_Ambar
+    second: {fileID: 2100000, guid: 1d47645400715d9439d3acfe3f764413, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vit_Branco
+    second: {fileID: 2100000, guid: d6ab66985475aa84ebfea86cbe338a50, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vit_Rotulo
+    second: {fileID: 2100000, guid: 80bf00a21a587994bb7bbe8dd929d3f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vit_Vinil
+    second: {fileID: 2100000, guid: e72172573bd043842875fa91d50e46a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vit_Vit_Couro
+    second: {fileID: 2100000, guid: 42ccc5235845aeb42bfeb3a9b6dda139, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vit_Vit_Vermelho
+    second: {fileID: 2100000, guid: 152b157a38e9e534c813dbcc85c86769, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vit_Vit_Vit_Preto
+    second: {fileID: 2100000, guid: 3944bfc8600f0744981e7c7915219f50, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vit_Vit_Vit_Vit_Cromado
+    second: {fileID: 2100000, guid: be9d002086d667b48b874a10e1d88c05, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
