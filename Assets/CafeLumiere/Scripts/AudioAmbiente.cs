@@ -25,6 +25,7 @@ namespace CafeLumiere
         /// <summary>Verdadeiro quando o jogador pausou a música com a tecla M.</summary>
         [System.NonSerialized] public bool pausada;
         public bool Tocando { get { return fonteMusica != null && fonteMusica.isPlaying; } }
+        public bool Chovendo { get { return chovendo; } }
 
         AudioSource fonteChuva, fonteMusica;
         AudioLowPassFilter abafador;
@@ -93,6 +94,7 @@ namespace CafeLumiere
                 if (musica == null)
                     HUD.Mensagem("Sem música: arraste um áudio no campo 'Musica' do objeto Ambiente.", 4f);
                 else if (fonteMusica.isPlaying) { fonteMusica.Pause(); pausada = true; }
+                else if (pausada && fonteMusica.clip == musica) { fonteMusica.UnPause(); pausada = false; }
                 else { fonteMusica.clip = musica; fonteMusica.Play(); pausada = false; }
             }
 

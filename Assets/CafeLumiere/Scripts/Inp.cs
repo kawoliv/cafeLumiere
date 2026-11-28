@@ -46,11 +46,20 @@ namespace CafeLumiere
         public static bool Ajuda() { return Apertou(Key.H); }
         public static bool Sair() { return Apertou(Key.Escape); }
         public static bool Depurar() { return Apertou(Key.F1); }
+        public static bool Inspetor() { return Apertou(Key.F2); }
 
         public static bool Clique()
         {
             var m = Mouse.current;
             return m != null && m.leftButton.wasPressedThisFrame;
+        }
+
+        public static bool Beber() { return Apertou(Key.F) || Clique(); }
+
+        public static bool Pousar()
+        {
+            var m = Mouse.current;
+            return Apertou(Key.Q) || (m != null && m.rightButton.wasPressedThisFrame);
         }
 #else
         public static Vector2 Mover() { return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")); }
@@ -64,7 +73,10 @@ namespace CafeLumiere
         public static bool Ajuda() { return Input.GetKeyDown(KeyCode.H); }
         public static bool Sair() { return Input.GetKeyDown(KeyCode.Escape); }
         public static bool Depurar() { return Input.GetKeyDown(KeyCode.F1); }
+        public static bool Inspetor() { return Input.GetKeyDown(KeyCode.F2); }
         public static bool Clique() { return Input.GetMouseButtonDown(0); }
+        public static bool Beber() { return Input.GetKeyDown(KeyCode.F) || Input.GetMouseButtonDown(0); }
+        public static bool Pousar() { return Input.GetKeyDown(KeyCode.Q) || Input.GetMouseButtonDown(1); }
 #endif
     }
 }

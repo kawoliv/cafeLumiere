@@ -1,10 +1,11 @@
+using System.Collections;
 using UnityEngine;
 
 namespace CafeLumiere
 {
     /// <summary>
     /// Fica no jogador: lança um raio a partir da câmera e descobre em que objeto
-    /// interagível ele está mirando.
+    /// interagível ele está mirando, além de gerenciar a xícara de café na mão.
     /// </summary>
     public class Interacao : MonoBehaviour
     {
@@ -15,6 +16,14 @@ namespace CafeLumiere
 
         public Interagivel Alvo { get; private set; }
         public Assento AssentoAtual { get; set; }
+        public XicaraCafe XicaraNaMao { get; private set; }
+        public bool PodePousarCafe { get; private set; }
+        public bool Bebendo { get; private set; }
+
+        Transform pontoMao;
+        readonly Vector3 basePontoMao = new Vector3(0.24f, -0.17f, 0.36f);
+        float tempoSway;
+        AudioClip somGole, somLouca;
 
         void Awake()
         {
@@ -24,6 +33,39 @@ namespace CafeLumiere
             if (fonte == null) fonte = gameObject.AddComponent<AudioSource>();
             fonte.playOnAwake = false;
             fonte.spatialBlend = 0f;
+            somGole = SonsProcedurais.Gole();
+            somLouca = SonsProcedurais.Louca();
+        }
+
+        void Start()
+        {
+            GarantirPontoMao();
+        }
+
+        Transform GarantirPontoMao()
+        {
+            if (pontoMao != null) return pontoMao;
+            if (cam == null) cam = GetComponentInChildren<Camera>();
+            if (cam == null) return null;
+            var existente = cam.transform.Find("Ponto_Mao");
+            if (existente != null) { pontoMao = existente; return pontoMao; }
+            var go = new GameObject("Ponto_Mao");
+            pontoMao = go.transform;
+            pontoMao.SetParent(cam.transform, false);
+            pontoMao.localPosition = basePontoMao;
+            pontoMao.localRotation = Quaternion.Euler(6f, -10f, 0f);
+            pontoMao.localScale = Vector3.one;
+            return pontoMao;
+        }
+
+        public void PegarXicara(XicaraCafe xicara)
+        {
+            if (XicaraNaMao != null || xicara == null) return;
+            var mao = GarantirPontoMao();
+            if (mao == null) return;
+            XicaraNaMao = xicara;
+            xicara.AoPegar(mao);
+            Tocar(somLouca, 0.45f);
         }
 
         // pequena tolerância: o alvo some só se ficar 0,25 s sem ser visto (evita piscar)
@@ -36,7 +78,44 @@ namespace CafeLumiere
 
         void Update()
         {
+            if (pontoMao != null && !Bebendo)
+            {
+                Vector2 mov = (!jogador.Bloqueado && !jogador.Sentado) ? Inp.Mover() : Vector2.zero;
+                bool andando = mov.sqrMagnitude > 0.01f;
+                if (andando) tempoSway += Time.deltaTime * (Inp.Correr() ? 10f : 6.5f);
+                Vector3 alvoMao = basePontoMao + (andando
+                    ? new Vector3(Mathf.Cos(tempoSway * 0.5f) * 0.006f, Mathf.Abs(Mathf.Sin(tempoSway)) * 0.008f, 0f)
+                    : Vector3.zero);
+                pontoMao.localPosition = Vector3.Lerp(pontoMao.localPosition, alvoMao, Time.deltaTime * 10f);
+            }
+
             if (jogador.Bloqueado) return;
+
+            if (XicaraNaMao != null && !Bebendo && Cursor.lockState == CursorLockMode.Locked && Time.frameCount > ControladorJogador.FrameTravouCursor)
+            {
+                if (Inp.Beber())
+                {
+                    if (XicaraNaMao.GolesRestantes > 0) StartCoroutine(CorrotinaBeber());
+                    else HUD.Mensagem("A xícara está vazia. Aperte Q ou clique direito para pousar.", 2.5f);
+                    return;
+                }
+                if (Inp.Pousar())
+                {
+                    Vector3 pontoPouso;
+                    if (TentarAcharSuperficiePouso(out pontoPouso))
+                    {
+                        XicaraNaMao.AoPousar(pontoPouso, cam != null ? cam.transform.eulerAngles.y : transform.eulerAngles.y);
+                        Tocar(somLouca, 0.75f);
+                        XicaraNaMao = null;
+                        PodePousarCafe = false;
+                    }
+                    else
+                    {
+                        HUD.Mensagem("Mire em uma mesa, balcão ou no chão para pousar o café.", 2f);
+                    }
+                    return;
+                }
+            }
 
             if (AssentoAtual != null && Inp.Pular())
             {
@@ -49,6 +128,85 @@ namespace CafeLumiere
                 if (Alvo != null) Alvo.Interagir(this);
                 else if (AssentoAtual != null) AssentoAtual.Levantar(this);
             }
+        }
+
+        IEnumerator CorrotinaBeber()
+        {
+            Bebendo = true;
+            var xicara = XicaraNaMao;
+            if (xicara == null) { Bebendo = false; yield break; }
+
+            Vector3 posIni = Vector3.zero;
+            Vector3 posBeber = new Vector3(-0.22f, 0.06f, -0.16f);
+            Quaternion rotIni = Quaternion.identity;
+            Quaternion rotBeber = Quaternion.Euler(-48f, 0f, -10f);
+
+            float t = 0f;
+            while (t < 1f && XicaraNaMao == xicara)
+            {
+                t = Mathf.Min(1f, t + Time.deltaTime / 0.35f);
+                float k = Mathf.SmoothStep(0f, 1f, t);
+                xicara.transform.localPosition = Vector3.Lerp(posIni, posBeber, k);
+                xicara.transform.localRotation = Quaternion.Slerp(rotIni, rotBeber, k);
+                yield return null;
+            }
+
+            if (XicaraNaMao == xicara)
+            {
+                Tocar(somGole, 0.85f);
+                yield return new WaitForSeconds(0.30f);
+                if (XicaraNaMao == xicara) HUD.Mensagem(xicara.ConsumirGole(), 2.5f);
+            }
+
+            t = 0f;
+            while (t < 1f && XicaraNaMao == xicara)
+            {
+                t = Mathf.Min(1f, t + Time.deltaTime / 0.35f);
+                float k = Mathf.SmoothStep(0f, 1f, t);
+                xicara.transform.localPosition = Vector3.Lerp(posBeber, posIni, k);
+                xicara.transform.localRotation = Quaternion.Slerp(rotBeber, rotIni, k);
+                yield return null;
+            }
+
+            if (XicaraNaMao == xicara)
+            {
+                xicara.transform.localPosition = posIni;
+                xicara.transform.localRotation = rotIni;
+            }
+            Bebendo = false;
+        }
+
+        bool TentarAcharSuperficiePouso(out Vector3 ponto)
+        {
+            ponto = Vector3.zero;
+            if (cam == null) return false;
+            var hits = Physics.RaycastAll(cam.transform.position, cam.transform.forward, alcance, ~0, QueryTriggerInteraction.Ignore);
+            float melhorDist = float.MaxValue;
+            RaycastHit melhorHit = default(RaycastHit);
+            bool achou = false;
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var h = hits[i];
+                if (h.collider == null) continue;
+                if (h.collider.transform.IsChildOf(transform)) continue;
+                if (XicaraNaMao != null && h.collider.transform.IsChildOf(XicaraNaMao.transform)) continue;
+                if (h.distance < melhorDist)
+                {
+                    melhorDist = h.distance;
+                    melhorHit = h;
+                    achou = true;
+                }
+            }
+
+            if (!achou) return false;
+            if (melhorHit.collider.GetComponentInParent<Porta>() != null) return false;
+            if (melhorHit.collider.GetComponentInParent<Assento>() != null) return false;
+            if (melhorHit.collider.GetComponentInParent<XicaraCafe>() != null) return false;
+            if (Vector3.Dot(melhorHit.normal, Vector3.up) <= 0.90f) return false;
+
+            ponto = melhorHit.point + Vector3.up * 0.002f;
+            return true;
         }
 
         // roda depois que o jogador já andou e girou neste quadro, então a mira está atualizada
@@ -66,6 +224,8 @@ namespace CafeLumiere
 
             if (achado != null) { Alvo = achado; ultimoVisto = Time.time; }
             else if (Time.time - ultimoVisto > memoria || jogador.Bloqueado) Alvo = null;
+
+            PodePousarCafe = XicaraNaMao != null && !Bebendo && !jogador.Bloqueado && TentarAcharSuperficiePouso(out _);
         }
 
         Interagivel Procurar(Ray raio, float raioEsfera)

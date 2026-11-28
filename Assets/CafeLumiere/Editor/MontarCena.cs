@@ -31,13 +31,23 @@ namespace CafeLumiere.EditorTools
             "Cesto_", "Trepadeira", "Jiboia", "Vasinho", "Luminaria_Pendente", "Cortina", "Xicara", "Pote_Graos",
             "Sininho", "Cardapio_Linha", "Cardapio_Titulo", "Letreiro_Texto", "Placa_Letra", "Ventilador", "Acucareiro",
             "Porta_Guardanapo", "Planta_Chao", "Cano_", "Plafon", "Arandela", "Quadro_Decorativo", "Relogio",
-            "Telefone", "Sifao", "Panela", "Moedor", "Fogao", "Corrimao", "Cabideiro", "Porta_Guarda_Chuva",
+            "Telefone", "Sifao", "Panela", "Moedor", "Fogao", "Corrimao", "Escada", "Cabideiro", "Porta_Guarda_Chuva",
             "Revisteiro", "Lixeira", "Placa_Pendurada", "Vitrola_"
         };
 
         [MenuItem("Café Lumière/Montar cena completa", false, 1)]
         public static void Executar()
         {
+            if (GameObject.Find(RaizCena) != null)
+            {
+                bool confirmar = EditorUtility.DisplayDialog(
+                    "Café Lumière",
+                    "A cena já possui '" + RaizCena + "'. Montar novamente vai apagar e recriar toda a hierarquia a partir do FBX.\n\nDeseja continuar?",
+                    "Sim, remontar",
+                    "Cancelar");
+                if (!confirmar) return;
+            }
+
             avisos = new List<string>();
             string caminhoFbx = AcharModelo();
             if (caminhoFbx == null)
@@ -387,12 +397,16 @@ namespace CafeLumiere.EditorTools
                 var b = Limites(arandela);
                 externas.Add(CriarLuz(luzes, "Luz_Arandela", b.center + dirRua * 0.35f, quente, 1.8f, 4.5f, LightShadows.None));
             }
-            var sotao = Achar_Silencioso("Paredes_Andar_Superior");
-            if (sotao != null)
-            {
-                var b = Limites(sotao);
-                CriarLuz(luzes, "Luz_Sotao", new Vector3(b.center.x, chaoY + 5.0f, b.center.z), new Color(1f, 0.85f, 0.65f), 1.4f, 8f, LightShadows.None);
-            }
+
+            // Opção A: remove acesso ao 2º andar mantendo fachada externa de sobrado
+            var escada = Achar_Silencioso("Escada");
+            var corrimao = Achar_Silencioso("Corrimao");
+            var laje = Achar_Silencioso("Laje_Forro");
+            if (escada != null && laje != null) CriarTampaVaoEscada(raiz, escada, laje);
+            if (escada != null) escada.gameObject.SetActive(false);
+            if (corrimao != null) corrimao.gameObject.SetActive(false);
+
+            CriarReflectionProbeSalao(luzes, centroSalao, chaoY);
 
             // --- sol
             Light sol = null;
@@ -420,6 +434,7 @@ namespace CafeLumiere.EditorTools
             interfaceGo.transform.SetParent(sistemas, false);
             var hud = interfaceGo.AddComponent<HUD>();
             hud.interacao = jogador.GetComponent<Interacao>();
+            interfaceGo.AddComponent<InspetorGrafico>();
 
             var amb = new GameObject("Ambiente").AddComponent<Ambiente>();
             amb.transform.SetParent(sistemas, false);
@@ -453,8 +468,50 @@ namespace CafeLumiere.EditorTools
             PosProcessamento(jogador);
 
             EditorSceneManager.MarkSceneDirty(cena);
-            EditorSceneManager.SaveScene(cena);
             Selection.activeGameObject = jogador;
+        }
+
+        internal static void CriarTampaVaoEscada(Transform raiz, Transform escada, Transform laje)
+        {
+            var antigo = raiz.Find("Tampa_Vao_Escada");
+            if (antigo != null) UnityEngine.Object.DestroyImmediate(antigo.gameObject);
+
+            bool estavaAtiva = escada.gameObject.activeSelf;
+            if (!estavaAtiva) escada.gameObject.SetActive(true);
+            Bounds bEscada = Limites(escada);
+            Bounds bLaje = Limites(laje);
+            if (!estavaAtiva) escada.gameObject.SetActive(false);
+
+            if (bEscada.size.sqrMagnitude < 0.001f || bLaje.size.sqrMagnitude < 0.001f) return;
+
+            var tampa = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            tampa.name = "Tampa_Vao_Escada";
+            tampa.transform.SetParent(raiz, true);
+            float espessura = Mathf.Max(bLaje.size.y, 0.08f);
+            tampa.transform.position = new Vector3(bEscada.center.x, bLaje.center.y, bEscada.center.z);
+            tampa.transform.localScale = new Vector3(bEscada.size.x + 0.16f, espessura, bEscada.size.z + 0.16f);
+
+            var matForro = AssetDatabase.LoadAssetAtPath<Material>(PastaMat + "/Forro_Teto.mat");
+            if (matForro != null)
+            {
+                var r = tampa.GetComponent<Renderer>();
+                if (r != null) r.sharedMaterial = matForro;
+            }
+        }
+
+        internal static void CriarReflectionProbeSalao(Transform pai, Vector3 centroSalao, float chaoY)
+        {
+            var antigo = pai.Find("Reflection_Salao");
+            if (antigo != null) UnityEngine.Object.DestroyImmediate(antigo.gameObject);
+
+            var go = new GameObject("Reflection_Salao");
+            go.transform.SetParent(pai, true);
+            go.transform.position = new Vector3(centroSalao.x, chaoY + 1.6f, centroSalao.z);
+            var probe = go.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+            probe.boxProjection = true;
+            probe.size = new Vector3(12f, 4.5f, 14f);
         }
 
         static Transform Achar_Silencioso(string nome)

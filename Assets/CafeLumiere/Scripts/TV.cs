@@ -29,6 +29,11 @@ namespace CafeLumiere
             if (ligada) Aplicar(1.0f + Mathf.PerlinNoise(Time.time * 7f, 0.3f) * 1.6f);
         }
 
+        void OnDestroy()
+        {
+            if (m != null) Destroy(m);
+        }
+
         void Aplicar(float k)
         {
             if (m != null) m.SetColor("_EmissionColor", corTela * k);

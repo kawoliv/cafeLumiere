@@ -32,7 +32,7 @@ namespace CafeLumiere
             if (HUD.I != null) HUD.I.AbrirPainel(titulo, texto);
         }
 
-        void Update()
+        void LateUpdate()
         {
             if (!aberto || Time.frameCount <= frameAbriu) return;
             if (Inp.Interagir() || Inp.Sair() || Inp.Pular())

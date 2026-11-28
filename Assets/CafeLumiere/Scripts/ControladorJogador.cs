@@ -19,6 +19,7 @@ namespace CafeLumiere
         /// <summary>Quando true (ex.: lendo o cardápio) o jogador não anda nem olha.</summary>
         public bool Bloqueado { get; set; }
         public bool Sentado { get; private set; }
+        public static int FrameTravouCursor { get; private set; }
 
         CharacterController cc;
         float yaw, pitch, vy, alturaOlhos = 1.6f;
@@ -42,6 +43,7 @@ namespace CafeLumiere
         {
             Cursor.lockState = travar ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !travar;
+            if (travar) FrameTravouCursor = Time.frameCount;
         }
 
         void Update()

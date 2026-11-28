@@ -128,6 +128,19 @@ namespace CafeLumiere
             if (interacao != null && interacao.AssentoAtual != null)
                 ComSombra(new Rect(0, h * 0.55f + 40 * s, w, 34 * s), "[Espaço]  levantar", sCentro, new Color(1f, 1f, 1f, 0.6f));
 
+            if (interacao != null && interacao.XicaraNaMao != null)
+            {
+                var x = interacao.XicaraNaMao;
+                float baseY = h * 0.64f;
+                string txtBeber = x.GolesRestantes > 0
+                    ? "[F / Clique Esq]  Beber café (" + x.GolesRestantes + "/" + x.golesMaximos + ")"
+                    : "Xícara vazia";
+                Color corBeber = x.GolesRestantes > 0 ? creme : new Color(1f, 1f, 1f, 0.55f);
+                ComSombra(new Rect(0, baseY, w, 34 * s), txtBeber, sCentro, corBeber);
+                Color corPousar = interacao.PodePousarCafe ? creme : new Color(1f, 1f, 1f, 0.45f);
+                ComSombra(new Rect(0, baseY + 34 * s, w, 34 * s), "[Q / Clique Dir]  Pousar café", sCentro, corPousar);
+            }
+
             if (depurar && interacao != null)
                 ComSombra(new Rect(24 * s, 20 * s, w, 40 * s), "mira: " + interacao.UltimoAcerto + "   | alvo: " + (acao ?? "-"), sAjuda, new Color(0.6f, 1f, 0.6f, 1f));
 
@@ -138,7 +151,7 @@ namespace CafeLumiere
             {
                 string txt = "<b>WASD</b> andar   <b>Shift</b> correr   <b>Espaço</b> pular   <b>Mouse</b> olhar\n" +
                              "<b>E</b> interagir   <b>N</b> dia/noite   <b>R</b> chuva   <b>M</b> música   <b>H</b> esconder ajuda\n" +
-                             "<b>Esc</b> soltar o mouse  (clique para voltar)";
+                             "<b>F2</b> FPS   <b>Esc</b> soltar o mouse  (clique para voltar)";
                 ComSombra(new Rect(24 * s, h - 120 * s, w, 100 * s), txt, sAjuda, new Color(1f, 1f, 1f, 0.9f));
             }
         }

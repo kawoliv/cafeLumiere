@@ -17,6 +17,7 @@ namespace CafeLumiere
         public Light[] luzesExternas;
         public string[] materiaisEmissivos = { "Lampada", "Vidro_Ambar", "Painel_Iluminado" };
         public bool comecarDeNoite = false;
+        public bool removerSegundoAndar = true;
         public float duracaoTransicao = 3f;
 
         [Header("Dia")]
@@ -39,7 +40,7 @@ namespace CafeLumiere
         float[] baseInternas, baseExternas;
         readonly List<Material> emissivos = new List<Material>();
         readonly List<Color> corEmissiva = new List<Color>();
-        Material ceu;
+        Material ceu, skyboxOriginal;
         float exposicaoCeu = 1.3f;
 
         void Awake()
@@ -52,6 +53,9 @@ namespace CafeLumiere
 
         void Start()
         {
+            if (removerSegundoAndar) AplicarOpcaoAEmRuntime();
+            if (FindAnyObjectByType<InspetorGrafico>() == null) gameObject.AddComponent<InspetorGrafico>();
+
             baseInternas = Intensidades(luzesInternas);
             baseExternas = Intensidades(luzesExternas);
 
@@ -81,12 +85,25 @@ namespace CafeLumiere
 
             if (RenderSettings.skybox != null)
             {
-                ceu = new Material(RenderSettings.skybox);
+                skyboxOriginal = RenderSettings.skybox;
+                ceu = new Material(skyboxOriginal);
                 RenderSettings.skybox = ceu;
                 if (ceu.HasProperty("_Exposure")) exposicaoCeu = ceu.GetFloat("_Exposure");
             }
             RenderSettings.ambientMode = AmbientMode.Trilight;
             Aplicar();
+        }
+
+        void OnDestroy()
+        {
+            if (ceu != null)
+            {
+                if (RenderSettings.skybox == ceu) RenderSettings.skybox = skyboxOriginal;
+                Destroy(ceu);
+            }
+            for (int i = 0; i < emissivos.Count; i++)
+                if (emissivos[i] != null) Destroy(emissivos[i]);
+            emissivos.Clear();
         }
 
         static float[] Intensidades(Light[] ls)
@@ -146,6 +163,62 @@ namespace CafeLumiere
             float e = Mathf.Lerp(0.6f, 1f, n) * Mathf.Lerp(0.03f, 1f, luzes);
             for (int i = 0; i < emissivos.Count; i++)
                 emissivos[i].SetColor("_EmissionColor", corEmissiva[i] * e);
+        }
+
+        void AplicarOpcaoAEmRuntime()
+        {
+            var raizGo = GameObject.Find("CafeLumiere_Cena");
+            if (raizGo == null) return;
+            Transform raiz = raizGo.transform;
+            Transform modelo = raiz.Find("Cafe_Lumiere_Modelo");
+
+            if (modelo != null)
+            {
+                Transform escada = null, corrimao = null, laje = null;
+                foreach (Transform t in modelo.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t == modelo) continue;
+                    if (t.name == "Escada") escada = t;
+                    else if (t.name == "Corrimao") corrimao = t;
+                    else if (t.name == "Laje_Forro") laje = t;
+                    else if (t.position.y > 2.8f && (t.name.EndsWith(" (1)", System.StringComparison.Ordinal) || t.name.EndsWith(" (2)", System.StringComparison.Ordinal)))
+                        t.gameObject.SetActive(false);
+                }
+
+                if (escada != null && laje != null && raiz.Find("Tampa_Vao_Escada") == null)
+                {
+                    bool estavaAtiva = escada.gameObject.activeSelf;
+                    if (!estavaAtiva) escada.gameObject.SetActive(true);
+                    var rEscada = escada.GetComponentsInChildren<Renderer>();
+                    var rLaje = laje.GetComponentsInChildren<Renderer>();
+                    if (rEscada.Length > 0 && rLaje.Length > 0)
+                    {
+                        Bounds bEscada = rEscada[0].bounds;
+                        for (int i = 1; i < rEscada.Length; i++) bEscada.Encapsulate(rEscada[i].bounds);
+                        Bounds bLaje = rLaje[0].bounds;
+                        for (int i = 1; i < rLaje.Length; i++) bLaje.Encapsulate(rLaje[i].bounds);
+
+                        var tampa = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        tampa.name = "Tampa_Vao_Escada";
+                        tampa.transform.SetParent(raiz, true);
+                        float esp = Mathf.Max(bLaje.size.y, 0.08f);
+                        tampa.transform.position = new Vector3(bEscada.center.x, bLaje.center.y, bEscada.center.z);
+                        tampa.transform.localScale = new Vector3(bEscada.size.x + 0.16f, esp, bEscada.size.z + 0.16f);
+                        var rt = tampa.GetComponent<Renderer>();
+                        if (rt != null) rt.sharedMaterial = rLaje[0].sharedMaterial;
+                    }
+                }
+
+                if (escada != null) escada.gameObject.SetActive(false);
+                if (corrimao != null) corrimao.gameObject.SetActive(false);
+            }
+
+            Transform luzes = raiz.Find("Luzes");
+            if (luzes != null)
+            {
+                Transform sotao = luzes.Find("Luz_Sotao");
+                if (sotao != null) sotao.gameObject.SetActive(false);
+            }
         }
     }
 }

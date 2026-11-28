@@ -10,7 +10,7 @@ namespace CafeLumiere
     public static class SonsProcedurais
     {
         const int SR = 44100;
-        static AudioClip chuva, sino, porta, vapor, plim, clique, lata;
+        static AudioClip chuva, sino, porta, vapor, plim, clique, lata, gole, louca;
 
         static AudioClip Criar(string nome, float[] d)
         {
@@ -148,6 +148,39 @@ namespace CafeLumiere
                 d[i] = baque + queda * 0.8f;
             }
             return lata = Criar("Lata", d);
+        }
+
+        public static AudioClip Gole()
+        {
+            if (gole != null) return gole;
+            var r = new System.Random(13);
+            int n = (int)(SR * 0.35f);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SR;
+                lp += 0.12f * (Ruido(r) - lp);
+                float env = Mathf.Sin(Mathf.PI * (t / 0.35f));
+                float engolir = Mathf.Sin(2f * Mathf.PI * (140f + 90f * Mathf.Sin(t * 24f)) * t) * 0.3f;
+                d[i] = (lp * 1.8f + engolir) * env * env;
+            }
+            return gole = Criar("Gole", d);
+        }
+
+        public static AudioClip Louca()
+        {
+            if (louca != null) return louca;
+            int n = (int)(SR * 0.18f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SR;
+                float a = Mathf.Sin(2f * Mathf.PI * 2200f * t) * Mathf.Exp(-t * 36f);
+                float b = Mathf.Sin(2f * Mathf.PI * 3850f * t) * 0.55f * Mathf.Exp(-t * 48f);
+                d[i] = a + b;
+            }
+            return louca = Criar("Louca", d);
         }
     }
 }
