@@ -5,6 +5,7 @@ namespace CafeLumiere
     /// <summary>Lousa/cavalete do cardápio: abre um painel na tela com os itens.</summary>
     public class Cardapio : Interagivel
     {
+        public string textoAcao = "Ler cardápio";
         public string titulo = "Café Lumière — Cardápio";
         [TextArea(6, 16)]
         public string texto =
@@ -21,7 +22,7 @@ namespace CafeLumiere
         int frameAbriu;
         Interacao quem;
 
-        public override string Texto(Interacao q) { return "Ler cardápio"; }
+        public override string Texto(Interacao q) { return textoAcao; }
 
         public override void Interagir(Interacao q)
         {

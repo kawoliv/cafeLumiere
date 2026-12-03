@@ -138,7 +138,7 @@ namespace CafeLumiere.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        static void Configurar(Material m, DadosMateriais.Mat d)
+        internal static void Configurar(Material m, DadosMateriais.Mat d)
         {
             Color cor;
             ColorUtility.TryParseHtmlString(d.hex, out cor);
@@ -441,6 +441,10 @@ namespace CafeLumiere.EditorTools
             amb.sol = sol;
             amb.luzesInternas = internas.ToArray();
             amb.luzesExternas = externas.ToArray();
+
+            try { MontarVitrine.Criar(raiz, amb); }
+            catch (Exception e) { avisos.Add("vitrine de doces não criada: " + e.Message); }
+            if (!AjustarPiso.Aplicar(raiz)) avisos.Add("piso não ajustado: Piso_Ladrilho não encontrado");
 
             var chuva = CriarChuva(sistemas, ruela);
             var som = new GameObject("Audio_Ambiente").AddComponent<AudioAmbiente>();

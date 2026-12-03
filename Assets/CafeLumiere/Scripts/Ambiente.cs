@@ -15,7 +15,7 @@ namespace CafeLumiere
         public Light sol;
         public Light[] luzesInternas;
         public Light[] luzesExternas;
-        public string[] materiaisEmissivos = { "Lampada", "Vidro_Ambar", "Painel_Iluminado" };
+        public string[] materiaisEmissivos = { "Lampada", "Vidro_Ambar", "Painel_Iluminado", "LED_Vitrine" };
         public bool comecarDeNoite = false;
         public bool removerSegundoAndar = true;
         public float duracaoTransicao = 3f;
