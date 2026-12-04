@@ -10,7 +10,7 @@ namespace CafeLumiere
     public static class SonsProcedurais
     {
         const int SR = 44100;
-        static AudioClip chuva, sino, porta, vapor, plim, clique, lata, gole, louca;
+        static AudioClip chuva, sino, porta, vapor, plim, clique, lata, gole, louca, miado, ronronar;
 
         static AudioClip Criar(string nome, float[] d)
         {
@@ -181,6 +181,60 @@ namespace CafeLumiere
                 d[i] = a + b;
             }
             return louca = Criar("Louca", d);
+        }
+
+        /// <summary>"Mi-aau": o tom sobe e desce, e o timbre passa de "i" para "a" e "u".</summary>
+        public static AudioClip Miado()
+        {
+            if (miado != null) return miado;
+            const float dur = 0.75f;
+            int n = (int)(SR * dur);
+            var d = new float[n];
+            var r = new System.Random(21);
+            double fase = 0.0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SR, u = t / dur;
+                // altura: sobe até ~30% e desce no "aau"
+                float f0 = u < 0.3f ? Mathf.Lerp(520f, 780f, Mathf.SmoothStep(0f, 1f, u / 0.3f))
+                                    : Mathf.Lerp(780f, 430f, Mathf.SmoothStep(0f, 1f, (u - 0.3f) / 0.7f));
+                f0 *= 1f + 0.012f * Mathf.Sin(2f * Mathf.PI * 6f * t);        // vibrato leve
+                fase += 2.0 * Mathf.PI * f0 / SR;
+                // formante: "i" (agudo) -> "a" -> "u" (grave)
+                float formante = u < 0.35f ? Mathf.Lerp(2600f, 1300f, u / 0.35f) : Mathf.Lerp(1300f, 650f, (u - 0.35f) / 0.65f);
+                float v = 0f;
+                for (int k = 1; k <= 8; k++)
+                {
+                    float fk = f0 * k;
+                    float peso = Mathf.Exp(-Mathf.Pow((fk - formante) / 700f, 2f)) + 0.25f / k;
+                    v += Mathf.Sin((float)(fase * k)) * peso;
+                }
+                float env = Mathf.Clamp01(t / 0.05f) * Mathf.Clamp01((dur - t) / 0.18f);
+                d[i] = (v + Ruido(r) * 0.04f) * env;
+            }
+            return miado = Criar("Miado", d);
+        }
+
+        /// <summary>Ronronar: ronco grave pulsando ~26 vezes por segundo, em ciclos de respiração.</summary>
+        public static AudioClip Ronronar()
+        {
+            if (ronronar != null) return ronronar;
+            const float dur = 2.6f;
+            int n = (int)(SR * dur);
+            var d = new float[n];
+            var r = new System.Random(5);
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SR;
+                lp += 0.05f * (Ruido(r) - lp);                                   // ruído abafado
+                float pulso = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 26f * t), 3f);
+                float resp = 0.55f + 0.45f * Mathf.Sin(2f * Mathf.PI * t / 1.3f - 1.2f);   // inspira/expira
+                float zumbido = Mathf.Sin(2f * Mathf.PI * 52f * t) * 0.35f;
+                float env = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((dur - t) / 0.4f);
+                d[i] = (lp * 3f + zumbido) * pulso * resp * env;
+            }
+            return ronronar = Criar("Ronronar", d);
         }
     }
 }

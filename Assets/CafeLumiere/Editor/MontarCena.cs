@@ -445,6 +445,9 @@ namespace CafeLumiere.EditorTools
             try { MontarVitrine.Criar(raiz, amb); }
             catch (Exception e) { avisos.Add("vitrine de doces não criada: " + e.Message); }
             if (!AjustarPiso.Aplicar(raiz)) avisos.Add("piso não ajustado: Piso_Ladrilho não encontrado");
+            if (ConfigurarLixeiras.Aplicar().Count == 0) avisos.Add("nenhuma lixeira encontrada para jogar a xícara");
+            try { MontarGato.Criar(raiz); }
+            catch (Exception e) { avisos.Add("gato da janela não criado: " + e.Message); }
 
             var chuva = CriarChuva(sistemas, ruela);
             var som = new GameObject("Audio_Ambiente").AddComponent<AudioAmbiente>();

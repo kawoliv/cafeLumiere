@@ -5,12 +5,13 @@ using UnityEngine;
 namespace CafeLumiere.EditorTools
 {
     /// <summary>
-    /// Menu "Café Lumière > Ajustar piso (ladrilho só atrás do balcão)".
-    /// O Piso_Ladrilho do FBX cobre três áreas: atrás do balcão, a sala dos fundos e o banheiro.
-    /// Este ajuste esconde a malha original (o colisor continua, para o jogador andar normalmente)
-    /// e recria por cima: ladrilho branco atrás do balcão e no banheiro, e piso de madeira na
-    /// sala dos fundos, emendando com a faixa de madeira que já existia onde ficava a escada.
-    /// Pode ser executado de novo sem duplicar nada.
+    /// Menu "Café Lumière > Ajustar piso (azulejo na área do atendente)".
+    /// Deixa azulejo branco em toda a área do atendente — atrás do Balcao_L, no corredor que desce
+    /// até a parede do fundo e atrás da vitrine de doces — e madeira na frente da vitrine, onde fica
+    /// o cliente. O banheiro continua com azulejo. A malha original do Piso_Ladrilho é escondida
+    /// (o colisor continua, para o jogador andar normalmente) e as placas novas são criadas por cima.
+    /// O limite de trás da vitrine é lido da posição do objeto "Vitrine_Doces": se mover a vitrine,
+    /// rode este menu de novo. Pode ser executado várias vezes sem duplicar nada.
     /// </summary>
     public static class AjustarPiso
     {
@@ -18,13 +19,19 @@ namespace CafeLumiere.EditorTools
         const string NomeGrupo = "Piso_Ajustado";
         const string PastaMat = "Assets/CafeLumiere/Materiais";
 
-        // retângulos do Piso_Ladrilho no cafe_lumiere.fbx, já em coordenadas do Unity (x invertido)
-        // (xMin, zMin, xMax, zMax)
-        static readonly Vector4 AtrasDoBalcao = new Vector4(-6.00f, -8.40f, -4.55f, -1.40f);
-        static readonly Vector4 Banheiro = new Vector4(-2.00f, -11.00f, 0.00f, -9.00f);
-        static readonly Vector4 SalaDosFundos = new Vector4(-6.00f, -11.00f, -3.00f, -8.40f);
+        // medidas do cafe_lumiere.fbx, já em coordenadas do Unity (x invertido)
+        const float XParedeDireita = -6.00f;   // parede atrás do balcão
+        const float XParedeBanheiro = -2.10f;  // parede lateral do banheiro (sala dos fundos)
+        const float ZParedeFundo = -11.00f;
+        const float ZFrenteBalcao = -1.40f;    // onde o azulejo original começava, junto ao braço curto do balcão
+        const float XCostasBalcao = -4.55f;    // costas do Balcao_L (o azulejo entra 2 cm por baixo do corpo)
+        const float ZLimiteSalaFundos = -8.40f;// onde o piso de madeira do salão termina
+        const float XFimFaixaMadeira = -3.00f; // faixa de madeira do modelo onde ficava a escada (-3,0 a -2,0)
+        const float ZCostasVitrinePadrao = -9.90f;
+        const float Elevacao = 0.002f;         // placas de azulejo 2 mm acima, para não piscar sobre a madeira do modelo
+        static readonly Vector4 Banheiro = new Vector4(-2.00f, -11.00f, 0.00f, -9.00f);   // (xMin, zMin, xMax, zMax)
 
-        [MenuItem("Café Lumière/Ajustar piso (ladrilho só atrás do balcão)", false, 5)]
+        [MenuItem("Café Lumière/Ajustar piso (azulejo na área do atendente)", false, 5)]
         static void Menu()
         {
             var raizGo = GameObject.Find(RaizCena);
@@ -41,7 +48,7 @@ namespace CafeLumiere.EditorTools
             }
             EditorSceneManager.MarkSceneDirty(raizGo.scene);
             EditorUtility.DisplayDialog("Café Lumière",
-                "Piso ajustado: ladrilho branco só atrás do balcão (e no banheiro); madeira na sala dos fundos.\n\n" +
+                "Piso ajustado: azulejo branco em toda a área atrás do balcão e da vitrine (e no banheiro); madeira na frente da vitrine.\n\n" +
                 "Pressione Ctrl+S para salvar a cena.", "OK");
         }
 
@@ -68,9 +75,19 @@ namespace CafeLumiere.EditorTools
             var b = ladrilho.GetComponentInChildren<MeshRenderer>(true);
             if (b != null) { yTopo = b.bounds.max.y; esp = Mathf.Max(0.02f, b.bounds.size.y); }
 
-            Placa(grupo, "Ladrilho_Atras_Balcao", AtrasDoBalcao, yTopo, esp, matLadrilho);
-            Placa(grupo, "Ladrilho_Banheiro", Banheiro, yTopo, esp, matLadrilho);
-            Placa(grupo, "Madeira_Sala_Fundos", SalaDosFundos, yTopo, esp, matMadeira);
+            // limite de trás da vitrine (a origem do objeto Vitrine_Doces fica nas costas dela)
+            float zCostasVitrine = ZCostasVitrinePadrao;
+            var vitrine = raiz.Find("Vitrine_Doces");
+            if (vitrine != null) zCostasVitrine = vitrine.position.z;
+
+            // área do atendente: atrás do balcão + corredor até a parede do fundo
+            Placa(grupo, "Azulejo_Atras_Balcao", new Vector4(XParedeDireita, ZParedeFundo, XCostasBalcao, ZFrenteBalcao), yTopo + Elevacao, esp, matLadrilho);
+            // área do atendente: atrás da vitrine, até a parede do banheiro
+            Placa(grupo, "Azulejo_Atras_Vitrine", new Vector4(XCostasBalcao, ZParedeFundo, XParedeBanheiro, zCostasVitrine), yTopo + Elevacao, esp, matLadrilho);
+            Placa(grupo, "Azulejo_Banheiro", Banheiro, yTopo, esp, matLadrilho);
+            // área do cliente na frente da vitrine (onde antes havia azulejo do modelo)
+            if (zCostasVitrine < ZLimiteSalaFundos)
+                Placa(grupo, "Madeira_Frente_Vitrine", new Vector4(XCostasBalcao, zCostasVitrine, XFimFaixaMadeira, ZLimiteSalaFundos), yTopo, esp, matMadeira);
             return true;
         }
 

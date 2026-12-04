@@ -134,7 +134,7 @@ namespace CafeLumiere
                 float baseY = h * 0.64f;
                 string txtBeber = x.GolesRestantes > 0
                     ? "[F / Clique Esq]  Beber café (" + x.GolesRestantes + "/" + x.golesMaximos + ")"
-                    : "Xícara vazia";
+                    : "Xícara vazia — mire numa lixeira e aperte [E]";
                 Color corBeber = x.GolesRestantes > 0 ? creme : new Color(1f, 1f, 1f, 0.55f);
                 ComSombra(new Rect(0, baseY, w, 34 * s), txtBeber, sCentro, corBeber);
                 Color corPousar = interacao.PodePousarCafe ? creme : new Color(1f, 1f, 1f, 0.45f);

@@ -68,6 +68,57 @@ namespace CafeLumiere
             Tocar(somLouca, 0.45f);
         }
 
+        /// <summary>Joga a xícara (vazia) da mão na lixeira, com um arco até a boca dela.</summary>
+        public void DescartarXicara(Lixeira lixeira)
+        {
+            if (XicaraNaMao == null || Bebendo || lixeira == null) return;
+            var x = XicaraNaMao;
+            XicaraNaMao = null;
+            PodePousarCafe = false;
+            x.AoDescartar();
+            StartCoroutine(CorrotinaArremesso(x, lixeira));
+        }
+
+        IEnumerator CorrotinaArremesso(XicaraCafe x, Lixeira lixeira)
+        {
+            Vector3 ini = x.transform.position;
+            Quaternion rotIni = x.transform.rotation;
+            Vector3 escala = x.transform.localScale;
+            Vector3 boca = lixeira.Boca();
+            Vector3 acima = boca + Vector3.up * 0.03f;
+            Vector3 fundo = boca + Vector3.down * 0.15f;
+
+            float dist = Vector3.Distance(ini, acima);
+            float dur = Mathf.Clamp(0.25f + dist * 0.18f, 0.35f, 0.8f);
+            float arco = Mathf.Clamp(dist * 0.25f, 0.15f, 0.5f);
+            Quaternion giro = Quaternion.Euler(160f, Random.Range(-60f, 60f), Random.Range(-40f, 40f));
+
+            // voo em arco até a boca, girando
+            float t = 0f;
+            while (t < 1f)
+            {
+                if (x == null) yield break;
+                t = Mathf.Min(1f, t + Time.deltaTime / dur);
+                x.transform.position = Vector3.Lerp(ini, acima, t) + Vector3.up * (arco * 4f * t * (1f - t));
+                x.transform.rotation = rotIni * Quaternion.Slerp(Quaternion.identity, giro, t);
+                yield return null;
+            }
+
+            // cai para dentro e some
+            t = 0f;
+            while (t < 1f)
+            {
+                if (x == null) yield break;
+                t = Mathf.Min(1f, t + Time.deltaTime / 0.15f);
+                x.transform.position = Vector3.Lerp(acima, fundo, t);
+                x.transform.localScale = escala * (1f - 0.9f * t);
+                yield return null;
+            }
+
+            if (lixeira != null) lixeira.AoReceber();
+            if (x != null) Destroy(x.gameObject);
+        }
+
         // pequena tolerância: o alvo some só se ficar 0,25 s sem ser visto (evita piscar)
         public float tolerancia = 0.12f;
         public float memoria = 0.25f;
@@ -96,7 +147,7 @@ namespace CafeLumiere
                 if (Inp.Beber())
                 {
                     if (XicaraNaMao.GolesRestantes > 0) StartCoroutine(CorrotinaBeber());
-                    else HUD.Mensagem("A xícara está vazia. Aperte Q ou clique direito para pousar.", 2.5f);
+                    else HUD.Mensagem("A xícara está vazia. Jogue numa lixeira (mire nela e aperte E) ou pouse com Q.", 3f);
                     return;
                 }
                 if (Inp.Pousar())
@@ -203,6 +254,8 @@ namespace CafeLumiere
             if (melhorHit.collider.GetComponentInParent<Porta>() != null) return false;
             if (melhorHit.collider.GetComponentInParent<Assento>() != null) return false;
             if (melhorHit.collider.GetComponentInParent<XicaraCafe>() != null) return false;
+            if (melhorHit.collider.GetComponentInParent<Lixeira>() != null) return false;   // na lixeira, a xícara é jogada fora (E)
+            if (melhorHit.collider.GetComponentInParent<Gato>() != null) return false;      // nada de xícara em cima do gato
             if (Vector3.Dot(melhorHit.normal, Vector3.up) <= 0.90f) return false;
 
             ponto = melhorHit.point + Vector3.up * 0.002f;

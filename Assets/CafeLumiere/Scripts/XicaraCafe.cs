@@ -5,7 +5,8 @@ namespace CafeLumiere
 {
     /// <summary>
     /// Xícara de café interativa: pode ser pega no balcão/mesa (E),
-    /// bebida em 3 goles (F / Clique Esq) e pousada em superfícies planas (Q / Clique Dir).
+    /// bebida em 3 goles (F / Clique Esq), pousada em superfícies planas (Q / Clique Dir)
+    /// e, depois de vazia, jogada numa lixeira (mirar na lixeira + E).
     /// Exibe vapor enquanto cheia e limpa o interior visualmente quando esvazia.
     /// </summary>
     public class XicaraCafe : Interagivel
@@ -147,6 +148,16 @@ namespace CafeLumiere
             if (col != null) col.enabled = true;
         }
 
+        /// <summary>Solta da mão sem colisor (vai ser arremessada na lixeira).</summary>
+        public void AoDescartar()
+        {
+            SendoSegurada = false;
+            transform.SetParent(null, true);
+            if (col == null) col = GetComponent<Collider>();
+            if (col != null) col.enabled = false;
+            if (vaporXicara != null) vaporXicara.Stop();
+        }
+
         public string ConsumirGole()
         {
             if (GolesRestantes <= 0) return "A xícara já está vazia.";
@@ -156,7 +167,7 @@ namespace CafeLumiere
             if (GolesRestantes == 0)
             {
                 AplicarVisualVazio();
-                return "Último gole... café acabado!";
+                return "Último gole... café acabado! Jogue a xícara numa lixeira.";
             }
 
             return "Que café bom! (" + GolesRestantes + "/" + golesMaximos + ")";
